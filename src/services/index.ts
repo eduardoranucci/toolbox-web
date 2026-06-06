@@ -1,1 +1,1 @@
-// Adicione aqui os exports dos seus serviços
+export * from './xml-parser';

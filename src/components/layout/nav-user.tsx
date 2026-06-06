@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { ChevronsUpDown, Moon, Settings, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import {
@@ -20,8 +21,13 @@ import {
 export function NavUser() {
   const { isMobile } = useSidebar();
   const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
 
-  const isDark = theme === 'dark';
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const isDark = mounted && theme === 'dark';
   const toggleTheme = () => setTheme(isDark ? 'light' : 'dark');
 
   return (
@@ -33,13 +39,13 @@ export function NavUser() {
               size="lg"
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-accent text-sidebar-accent-foreground">
                 <Settings className="size-4" />
               </div>
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-medium">Configurações</span>
                 <span className="truncate text-xs text-muted-foreground">
-                  {isDark ? 'Tema escuro' : 'Tema claro'}
+                  {mounted ? (isDark ? 'Tema escuro' : 'Tema claro') : 'Tema claro'}
                 </span>
               </div>
               <ChevronsUpDown className="ml-auto size-4" />

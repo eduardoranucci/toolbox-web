@@ -7,6 +7,7 @@ import {
   SidebarGroup,
   SidebarGroupLabel,
   SidebarMenu,
+  SidebarMenuAction,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSub,
@@ -19,6 +20,7 @@ interface NavItem {
   url: string;
   icon?: LucideIcon;
   isActive?: boolean;
+  activePrefix?: string;
   items?: { title: string; url: string }[];
 }
 
@@ -38,19 +40,26 @@ export function NavMain({ items }: { items: NavItem[] }) {
             className="group/collapsible"
           >
             <SidebarMenuItem>
-              <CollapsibleTrigger asChild>
-                <SidebarMenuButton
-                  tooltip={item.title}
-                  onClick={() => !item.items && router.push(item.url)}
-                  isActive={pathname === item.url}
-                >
-                  {item.icon && <item.icon />}
-                  <span>{item.title}</span>
-                  {item.items && (
-                    <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
-                  )}
-                </SidebarMenuButton>
-              </CollapsibleTrigger>
+              <SidebarMenuButton
+                tooltip={item.title}
+                onClick={() => router.push(item.url)}
+                isActive={
+                  pathname === item.url ||
+                  (item.activePrefix && pathname.startsWith(item.activePrefix)) ||
+                  item.items?.some((subItem) => pathname === subItem.url)
+                }
+              >
+                {item.icon && <item.icon />}
+                <span>{item.title}</span>
+              </SidebarMenuButton>
+              {item.items && (
+                <CollapsibleTrigger asChild>
+                  <SidebarMenuAction>
+                    <ChevronRight className="transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+                    <span className="sr-only">Toggle</span>
+                  </SidebarMenuAction>
+                </CollapsibleTrigger>
+              )}
               {item.items && (
                 <CollapsibleContent>
                   <SidebarMenuSub>

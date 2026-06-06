@@ -43,5 +43,5 @@ export default tseslint.config(
       'react-hooks/purity': 'off',
     },
   },
-  prettierPlugin,
+  prettierPlugin
 );

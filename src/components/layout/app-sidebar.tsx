@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Home } from 'lucide-react';
+import { FileCode2, Home } from 'lucide-react';
 import { NavMain } from '@/components/layout/nav-main';
 import { NavUser } from '@/components/layout/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarRail } from '@/components/ui/sidebar';
@@ -12,7 +12,12 @@ const navItems = [
     title: 'Dashboard',
     url: ROUTES.HOME,
     icon: Home,
-    isActive: true,
+  },
+  {
+    title: 'Leitor de Notas Fiscais',
+    url: ROUTES.XML_PARSER.UPLOAD,
+    icon: FileCode2,
+    activePrefix: '/xml-parser',
   },
 ];
 
