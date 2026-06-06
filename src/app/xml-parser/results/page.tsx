@@ -16,6 +16,8 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Table,
@@ -119,47 +121,62 @@ export default function XmlParserResultsPage() {
             </div>
           </div>
 
-          <Tabs defaultValue={firstSheetKey}>
-            <TabsList>
-              {sheets.map(([sheetName]) => (
-                <TabsTrigger key={sheetName} value={sheetName}>
-                  {sheetName}
-                </TabsTrigger>
-              ))}
-            </TabsList>
+          <Card>
+            <CardContent className="p-0 sm:p-6">
+              <Tabs defaultValue={firstSheetKey} className="w-full">
+                <TabsList className="mb-4">
+                  {sheets.map(([sheetName, rows]) => (
+                    <TabsTrigger
+                      key={sheetName}
+                      value={sheetName}
+                      className="flex items-center gap-2"
+                    >
+                      {sheetName}
+                      <Badge variant="secondary" className="px-1.5 py-0.5 text-xs font-normal">
+                        {rows.length}
+                      </Badge>
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
 
-            {sheets.map(([sheetName, rows]) => {
-              const headers = rows.length > 0 ? Object.keys(rows[0]) : [];
-              return (
-                <TabsContent key={sheetName} value={sheetName}>
-                  {rows.length === 0 ? (
-                    <p className="text-muted-foreground py-8 text-center text-sm italic">
-                      Nenhum dado nesta aba.
-                    </p>
-                  ) : (
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          {headers.map((h) => (
-                            <TableHead key={h}>{h}</TableHead>
-                          ))}
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {rows.map((row, rowIndex) => (
-                          <TableRow key={rowIndex}>
-                            {headers.map((h) => (
-                              <TableCell key={h}>{row[h] ?? '—'}</TableCell>
-                            ))}
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  )}
-                </TabsContent>
-              );
-            })}
-          </Tabs>
+                {sheets.map(([sheetName, rows]) => {
+                  const headers = rows.length > 0 ? Object.keys(rows[0]) : [];
+                  return (
+                    <TabsContent key={sheetName} value={sheetName}>
+                      {rows.length === 0 ? (
+                        <p className="text-muted-foreground py-8 text-center text-sm italic">
+                          Nenhum dado nesta aba.
+                        </p>
+                      ) : (
+                        <div className="scrollbar-visible relative max-h-[600px] overflow-auto rounded-md border">
+                          <Table>
+                            <TableHeader className="sticky top-0 z-10 bg-background shadow-sm">
+                              <TableRow>
+                                {headers.map((h) => (
+                                  <TableHead key={h}>{h}</TableHead>
+                                ))}
+                              </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                              {rows.map((row, rowIndex) => (
+                                <TableRow key={rowIndex} className="even:bg-muted/20">
+                                  {headers.map((h) => (
+                                    <TableCell key={h} className="whitespace-nowrap">
+                                      {row[h] ?? '—'}
+                                    </TableCell>
+                                  ))}
+                                </TableRow>
+                              ))}
+                            </TableBody>
+                          </Table>
+                        </div>
+                      )}
+                    </TabsContent>
+                  );
+                })}
+              </Tabs>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </AppLayout>

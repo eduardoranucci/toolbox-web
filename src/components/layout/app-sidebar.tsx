@@ -9,7 +9,7 @@ import { ROUTES } from '@/config/constants';
 
 const navItems = [
   {
-    title: 'Dashboard',
+    title: 'Tela Inicial',
     url: ROUTES.HOME,
     icon: Home,
   },

@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { UploadCloud, X } from 'lucide-react';
+import { UploadCloud, X, FileCode2, Loader2 } from 'lucide-react';
 
 import { AppLayout } from '@/components/layout/app-layout';
 import { SidebarTrigger } from '@/components/ui/sidebar';
@@ -16,6 +16,7 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { ROUTES } from '@/config/constants';
 import { parseXmlFiles } from '@/services';
@@ -29,6 +30,7 @@ export default function XmlParserUploadPage() {
   const [xmlType, setXmlType] = useState<XmlType | ''>('');
   const [files, setFiles] = useState<File[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   function handleFilesChange(incoming: FileList | null) {
@@ -43,6 +45,22 @@ export default function XmlParserUploadPage() {
 
   function removeFile(index: number) {
     setFiles((prev) => prev.filter((_, i) => i !== index));
+  }
+
+  function handleDragOver(e: React.DragEvent) {
+    e.preventDefault();
+    setIsDragging(true);
+  }
+
+  function handleDragLeave(e: React.DragEvent) {
+    e.preventDefault();
+    setIsDragging(false);
+  }
+
+  function handleDrop(e: React.DragEvent) {
+    e.preventDefault();
+    setIsDragging(false);
+    handleFilesChange(e.dataTransfer.files);
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -91,75 +109,94 @@ export default function XmlParserUploadPage() {
       </header>
 
       <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-        <div className="mx-auto w-full max-w-lg space-y-6">
-          <div>
-            <h1 className="text-2xl font-bold">Leitor de Notas Fiscais</h1>
-            <p className="text-muted-foreground mt-1 text-sm">
+        <Card className="mx-auto w-full max-w-lg">
+          <CardHeader>
+            <CardTitle className="text-2xl">Leitor de Notas Fiscais</CardTitle>
+            <CardDescription>
               Faça upload de arquivos NFe ou NFSe para extrair e visualizar os dados.
-            </p>
-          </div>
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Tipo de XML</label>
+                <NativeSelect
+                  value={xmlType}
+                  onChange={(e) => setXmlType(e.target.value as XmlType)}
+                >
+                  <NativeSelectOption value="" disabled>
+                    Selecione o tipo...
+                  </NativeSelectOption>
+                  <NativeSelectOption value="nfe">NFe (Nota Fiscal Eletrônica)</NativeSelectOption>
+                  <NativeSelectOption value="nfse">
+                    NFSe (Nota Fiscal de Serviço Eletrônica)
+                  </NativeSelectOption>
+                </NativeSelect>
+              </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Tipo de XML</label>
-              <NativeSelect value={xmlType} onChange={(e) => setXmlType(e.target.value as XmlType)}>
-                <NativeSelectOption value="" disabled>
-                  Selecione o tipo...
-                </NativeSelectOption>
-                <NativeSelectOption value="nfe">NFe (Nota Fiscal Eletrônica)</NativeSelectOption>
-                <NativeSelectOption value="nfse">
-                  NFSe (Nota Fiscal de Serviço Eletrônica)
-                </NativeSelectOption>
-              </NativeSelect>
-            </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Arquivos XML</label>
+                <div
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                  onDrop={handleDrop}
+                  onClick={() => fileInputRef.current?.click()}
+                  className={`flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-8 transition-all ${
+                    isDragging
+                      ? 'border-primary bg-primary/5'
+                      : 'border-border bg-muted/40 hover:bg-muted'
+                  }`}
+                >
+                  <UploadCloud
+                    className={`h-8 w-8 ${isDragging ? 'text-primary' : 'text-muted-foreground'}`}
+                  />
+                  <span className="text-muted-foreground text-center text-sm">
+                    Arraste e solte ou clique para selecionar <br />
+                    <span className="font-medium">arquivos .xml</span>
+                  </span>
+                </div>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  multiple
+                  accept=".xml"
+                  className="hidden"
+                  onChange={(e) => handleFilesChange(e.target.files)}
+                />
+              </div>
 
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Arquivos XML</label>
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="border-border bg-muted/40 hover:bg-muted flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-8 transition-colors"
-              >
-                <UploadCloud className="text-muted-foreground h-8 w-8" />
-                <span className="text-muted-foreground text-sm">
-                  Clique para selecionar arquivos <span className="font-medium">.xml</span>
-                </span>
-              </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                multiple
-                accept=".xml"
-                className="hidden"
-                onChange={(e) => handleFilesChange(e.target.files)}
-              />
-            </div>
-
-            {files.length > 0 && (
-              <ul className="space-y-1">
-                {files.map((file, i) => (
-                  <li
-                    key={`${file.name}-${i}`}
-                    className="bg-muted flex items-center justify-between rounded-md px-3 py-2 text-sm"
-                  >
-                    <span className="truncate">{file.name}</span>
-                    <button
-                      type="button"
-                      onClick={() => removeFile(i)}
-                      className="text-muted-foreground hover:text-foreground ml-2 shrink-0"
+              {files.length > 0 && (
+                <ul className="space-y-2">
+                  {files.map((file, i) => (
+                    <li
+                      key={`${file.name}-${i}`}
+                      className="bg-card flex items-center justify-between rounded-lg border p-3 shadow-sm transition-all hover:shadow-md animate-in fade-in slide-in-from-bottom-2"
                     >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
+                      <div className="flex items-center gap-3 overflow-hidden">
+                        <div className="bg-primary/10 text-primary flex h-8 w-8 shrink-0 items-center justify-center rounded">
+                          <FileCode2 className="h-4 w-4" />
+                        </div>
+                        <span className="truncate text-sm font-medium">{file.name}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeFile(i)}
+                        className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive ml-2 shrink-0 rounded p-1 transition-colors"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
 
-            <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? 'Processando...' : 'Processar Arquivos'}
-            </Button>
-          </form>
-        </div>
+              <Button type="submit" className="w-full" disabled={isLoading}>
+                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {isLoading ? 'Processando...' : 'Processar Arquivos'}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
       </div>
     </AppLayout>
   );

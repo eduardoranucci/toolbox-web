@@ -3,8 +3,8 @@ import './globals.css';
 import { Providers } from './providers';
 
 export const metadata: Metadata = {
-  title: 'Template Next.js',
-  description: 'Template base para projetos públicos com Next.js, Tailwind v4 e shadcn/ui',
+  title: 'Toolbox',
+  description: 'Sua caixa de ferramentas essenciais para tarefas do dia a dia.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
